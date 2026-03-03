@@ -1,0 +1,5277 @@
+{
+  "info": {
+    "name": "Tickets API — Cobertura Completa v3",
+    "description": "Collection cobrindo todos os requisitos do desafio técnico.\n\nExecute na ordem. Os scripts de teste capturam tokens e IDs automaticamente.\n\nCredenciais padrão (seed V1__init.sql):\n- admin@acme.com / Admin@123\n- agent@acme.com / Admin@123\n- manager@acme.com / Admin@123\n- customer@acme.com / Admin@123",
+    "_postman_id": "tickets-api-full",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "subdomain",
+      "value": "acme"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "agentToken",
+      "value": ""
+    },
+    {
+      "key": "managerToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "criticalTicketId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    },
+    {
+      "key": "attachmentId",
+      "value": ""
+    },
+    {
+      "key": "approvalId",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "flowTicketId",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "customerTicketId",
+      "value": ""
+    },
+    {
+      "key": "openTicketId",
+      "value": ""
+    },
+    {
+      "key": "approvalIdForReject",
+      "value": ""
+    },
+    {
+      "key": "agentId",
+      "value": ""
+    },
+    {
+      "key": "criticalBlockTicketId",
+      "value": ""
+    },
+    {
+      "key": "criticalBlockApprovalId",
+      "value": ""
+    },
+    {
+      "key": "highTicketId",
+      "value": ""
+    },
+    {
+      "key": "adminTicketId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 1. Autenticação",
+      "item": [
+        {
+          "name": "1.1 Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', r.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', r.refreshToken);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Tem accessToken', () => pm.expect(r.accessToken).to.be.a('string'));",
+                  "pm.test('Tem refreshToken', () => pm.expect(r.refreshToken).to.be.a('string'));",
+                  "pm.test('Role ADMIN', () => pm.expect(r.user.role).to.eql('ADMIN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.com\",\n  \"password\": \"Admin@123\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.2 Login Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('agentToken', r.accessToken);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Role AGENT', () => pm.expect(r.user.role).to.eql('AGENT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent@acme.com\",\n  \"password\": \"Admin@123\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.3 Login Manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('managerToken', r.accessToken);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Role MANAGER', () => pm.expect(r.user.role).to.eql('MANAGER'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@acme.com\",\n  \"password\": \"Admin@123\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.4 Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('customerToken', r.accessToken);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Role CUSTOMER', () => pm.expect(r.user.role).to.eql('CUSTOMER'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@acme.com\",\n  \"password\": \"Admin@123\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.5 Login — senha inválida (espera 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.com\",\n  \"password\": \"senhaerrada\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.6 Login — tenant inexistente (espera 401/404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 ou 404', () => pm.expect(pm.response.code).to.be.oneOf([401, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@acme.com\",\n  \"password\": \"Admin@123\",\n  \"subdomain\": \"tenantinexistente\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.7 Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', r.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', r.refreshToken);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Novo accessToken', () => pm.expect(r.accessToken).to.be.a('string'));",
+                  "pm.test('Refresh token rotacionado', () => pm.expect(r.refreshToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.8 Refresh Token inválido (espera 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"token-invalido\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.9 Forgot Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "console.log('Verifique o log da aplicação para obter o resetToken');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@acme.com\",\n  \"subdomain\": \"{{subdomain}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.10 Reset Password (cole o token do log)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"COLE_O_TOKEN_AQUI\",\n  \"newPassword\": \"NovaSenha@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.11 Change Password (autenticado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Admin@123\",\n  \"newPassword\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.12 Acesso sem token (espera 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tickets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 2. Gestão de Usuários",
+      "item": [
+        {
+          "name": "2.1 Listar usuários (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta paginada', () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.content).to.be.an('array');",
+                  "  pm.expect(r.totalElements).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?page=0&size=10&sort=name,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "name,asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.2 Listar usuários — filtro por role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Todos são AGENT', () => r.content.forEach(u => pm.expect(u.role).to.eql('AGENT')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?role=AGENT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "AGENT"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Listar usuários — filtro por nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?name=admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "admin"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3b Busca por termo — match no nome",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?search=Ana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Ana"
+                }
+              ]
+            },
+            "description": "Busca por termo único que pesquisa em nome OU email. Deve retornar usuários cujo nome contenha 'Ana'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna resultados', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.content.length).to.be.greaterThan(0);",
+                  "});",
+                  "pm.test('Todos os resultados contêm Ana no nome ou email', () => {",
+                  "    const body = pm.response.json();",
+                  "    body.content.forEach(u => {",
+                  "        const matchName  = u.name.toLowerCase().includes('ana');",
+                  "        const matchEmail = u.email.toLowerCase().includes('ana');",
+                  "        pm.expect(matchName || matchEmail).to.be.true;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3c Busca por termo — match no email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?search=agent@",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "agent@"
+                }
+              ]
+            },
+            "description": "Busca pelo fragmento de email. Deve retornar usuários cujo email contenha 'agent@'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resultados contêm agent@ no email', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.content.length).to.be.greaterThan(0);",
+                  "    body.content.forEach(u => {",
+                  "        pm.expect(u.email.toLowerCase()).to.include('agent@');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3d Busca por termo — sem match retorna vazio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?search=xyzinexistente999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "xyzinexistente999"
+                }
+              ]
+            },
+            "description": "Busca por termo que não existe em nenhum nome ou email. Deve retornar lista vazia."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content vazio', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.content).to.be.an('array').that.is.empty;",
+                  "    pm.expect(body.totalElements).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3e Busca por termo — case insensitive",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?search=ADMIN",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ADMIN"
+                }
+              ]
+            },
+            "description": "Busca em maiúsculas deve bater com registros em minúsculas — case insensitive."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Encontra mesmo com maiúsculas', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.content.length).to.be.greaterThan(0);",
+                  "    body.content.forEach(u => {",
+                  "        const matchName  = u.name.toLowerCase().includes('admin');",
+                  "        const matchEmail = u.email.toLowerCase().includes('admin');",
+                  "        pm.expect(matchName || matchEmail).to.be.true;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3f Busca por termo + role — filtros combinados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?search=acme&role=AGENT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "acme"
+                },
+                {
+                  "key": "role",
+                  "value": "AGENT"
+                }
+              ]
+            },
+            "description": "Combina busca por termo com filtro de role. Todos os resultados devem ter role=AGENT E conter 'acme' no nome ou email."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos os resultados têm role AGENT', () => {",
+                  "    const body = pm.response.json();",
+                  "    body.content.forEach(u => {",
+                  "        pm.expect(u.role).to.equal('AGENT');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 Customer tenta listar usuários (espera 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users"
+          }
+        },
+        {
+          "name": "2.5 Criar usuário (Admin cria AGENT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('newUserId', String(r.id));",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('firstAccess true', () => pm.expect(r.firstAccess).to.be.true);",
+                  "pm.test('Role AGENT', () => pm.expect(r.role).to.eql('AGENT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Novo Agente\",\n  \"email\": \"novoagente@acme.com\",\n  \"password\": \"Senha@123\",\n  \"phone\": \"11988880000\",\n  \"cpf\": \"111.222.333-44\",\n  \"role\": \"AGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.6 Criar usuário — email duplicado (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicado\",\n  \"email\": \"novoagente@acme.com\",\n  \"password\": \"Senha@123\",\n  \"role\": \"AGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.7 Admin tenta criar SUPER_ADMIN (espera 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Super\",\n  \"email\": \"super2@acme.com\",\n  \"password\": \"Senha@123\",\n  \"role\": \"SUPER_ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.8 Buscar usuário por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('ID correto', () => pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('newUserId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{newUserId}}"
+          }
+        },
+        {
+          "name": "2.9 Atualizar usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Nome atualizado', () => pm.expect(pm.response.json().name).to.eql('Nome Atualizado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{newUserId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nome Atualizado\",\n  \"phone\": \"11977770000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.10 Deletar usuário (soft delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{newUserId}}"
+          }
+        },
+        {
+          "name": "2.11 Buscar usuário deletado (espera 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{newUserId}}"
+          }
+        },
+        {
+          "name": "2.12 Importar usuários via CSV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Array de usuários criados', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "_postman_note": "Crie um arquivo usuarios.csv com cabeçalho: name,email,password,role,phone,cpf",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/import",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/usuarios.csv",
+                  "description": "CSV com colunas: name,email,password,role,phone,cpf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "🔒 2.P Permissões por Role",
+          "item": [
+            {
+              "name": "2.P.1 ADMIN lista usuários do tenant — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                },
+                "description": "ADMIN tem acesso total à listagem de usuários do seu tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Retorna array de usuários', () => {",
+                      "    pm.expect(pm.response.json().content).to.be.an('array');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.2 AGENT tenta listar usuários — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                },
+                "description": "AGENT não pode listar todos os usuários — apenas próprio perfil."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.3 MANAGER tenta listar usuários — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                },
+                "description": "MANAGER não pode listar todos os usuários — apenas próprio perfil."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.4 CUSTOMER tenta listar usuários — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                },
+                "description": "CUSTOMER não pode listar todos os usuários — apenas próprio perfil."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.5 AGENT vê o próprio perfil — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "Roles não-admin podem ver o próprio perfil. agentId deve estar salvo na variável da collection."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Retorna o próprio usuário', () => {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body.role).to.equal('AGENT');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.6 CUSTOMER vê o próprio perfil — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{customerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{customerId}}"
+                  ]
+                },
+                "description": "CUSTOMER pode ver o próprio perfil."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Retorna o próprio usuário', () => {",
+                      "    pm.expect(pm.response.json().role).to.equal('CUSTOMER');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.7 AGENT tenta ver perfil do ADMIN — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{adminId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{adminId}}"
+                  ]
+                },
+                "description": "AGENT não pode ver o perfil de outro usuário."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.8 CUSTOMER tenta ver perfil do AGENT — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "CUSTOMER não pode ver o perfil de outro usuário."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.9 ADMIN vê perfil do AGENT — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "ADMIN pode ver qualquer usuário do próprio tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.10 AGENT atualiza o próprio perfil — 200",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Agent Atualizado\", \"phone\": \"11900000001\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "Roles não-admin podem atualizar o próprio perfil (name e phone)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Nome atualizado', () => {",
+                      "    pm.expect(pm.response.json().name).to.equal('Agent Atualizado');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.11 AGENT tenta atualizar outro usuário — 403",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Tentativa Indevida\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{adminId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{adminId}}"
+                  ]
+                },
+                "description": "AGENT não pode atualizar perfil de outro usuário."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.12 AGENT envia active=false no próprio perfil — ignorado",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"active\": false}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "O campo active só pode ser alterado por ADMIN/SUPER_ADMIN. Para outros roles, é silenciosamente ignorado — o usuário continua ativo."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200 — campo ignorado silenciosamente', () => pm.response.to.have.status(200));",
+                      "pm.test('active continua true', () => {",
+                      "    pm.expect(pm.response.json().active).to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.13 ADMIN desativa usuário — active=false",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"active\": false}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "ADMIN pode desativar qualquer usuário do próprio tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('active agora é false', () => {",
+                      "    pm.expect(pm.response.json().active).to.equal(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.14 ADMIN reativa usuário — active=true",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"active\": true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{agentId}}"
+                  ]
+                },
+                "description": "ADMIN pode reativar um usuário previamente desativado."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('active voltou para true', () => {",
+                      "    pm.expect(pm.response.json().active).to.equal(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.15 AGENT tenta deletar usuário — 403",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/{{customerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{customerId}}"
+                  ]
+                },
+                "description": "Apenas ADMIN/SUPER_ADMIN podem deletar usuários."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.P.16 ADMIN cria usuário (SUPER_ADMIN não é necessário)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Perm Test User\", \"email\": \"permtest@acme.com\", \"password\": \"Senha@123\", \"role\": \"CUSTOMER\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                },
+                "description": "ADMIN pode criar qualquer role exceto SUPER_ADMIN."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Role é CUSTOMER', () => {",
+                      "    pm.expect(pm.response.json().role).to.equal('CUSTOMER');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🎫 3. Gestão de Tickets",
+      "item": [
+        {
+          "name": "3.1 POST /tickets — Criar ticket",
+          "item": [
+            {
+              "name": "✅ [P1] CUSTOMER cria — 201 OPEN + salva ticketId",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P1: CUSTOMER cria. customerId = JWT userId. Status nasce OPEN.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Problema no login\",\n  \"description\": \"Não consigo acessar\",\n  \"priority\": \"HIGH\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 201', () => pm.response.to.have.status(201));",
+                      "pm.test('[P1] status OPEN', () => pm.expect(pm.response.json().status).to.equal('OPEN'));",
+                      "pm.test('[P1] processingStatus PENDING', () => pm.expect(pm.response.json().processingStatus).to.equal('PENDING'));",
+                      "const id = pm.response.json().id; if (id) { pm.collectionVariables.set('ticketId', id); pm.collectionVariables.set('highTicketId', id); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P2] AGENT NÃO cria — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P2: AGENT só atende tickets. @PreAuthorize bloqueia criação.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Tentativa\",\n  \"description\": \"D\",\n  \"priority\": \"LOW\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] AGENT bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] ADMIN cria — 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P3: ADMIN pode criar tickets.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Ticket do ADMIN\",\n  \"description\": \"D\",\n  \"priority\": \"LOW\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 201', () => pm.response.to.have.status(201));",
+                      "const id = pm.response.json().id; if (id) pm.collectionVariables.set('adminTicketId', id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] MANAGER cria — 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P3: MANAGER pode criar tickets.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Ticket do MANAGER\",\n  \"description\": \"D\",\n  \"priority\": \"MEDIUM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R-ESC] CUSTOMER cria ticket CRITICAL — salva criticalTicketId",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "R-ESC: ticket CRITICAL dispara processamento assíncrono que cria ApprovalRequest PENDING.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"CRÍTICO: Banco fora\",\n  \"description\": \"Produção parada\",\n  \"priority\": \"CRITICAL\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] 201', () => pm.response.to.have.status(201));",
+                      "pm.test('[R-ESC] priority CRITICAL', () => pm.expect(pm.response.json().priority).to.equal('CRITICAL'));",
+                      "const id = pm.response.json().id; if (id) pm.collectionVariables.set('criticalTicketId', id);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "P2: AGENT não cria. P1: CUSTOMER cria. P3: ADMIN/MANAGER criam."
+        },
+        {
+          "name": "3.2 GET /tickets — Listar com filtros",
+          "item": [
+            {
+              "name": "✅ [P3] ADMIN lista todos — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P3: ADMIN vê todos do tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[P3] retorna content[]', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] MANAGER lista todos — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P3: MANAGER vê todos do tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P2] AGENT lista todos — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P2: AGENT precisa ver todos para triagem."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO lista — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "P1: CUSTOMER usa GET /my/tickets. @PreAuthorize bloqueia listagem geral."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] CUSTOMER bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R4] Filtro ?status=OPEN — todos OPEN",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets?status=OPEN",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "OPEN"
+                    }
+                  ]
+                },
+                "description": "R4: filtro por status."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R4] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R4] todos OPEN', () => pm.response.json().content.forEach(t => pm.expect(t.status).to.equal('OPEN')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R5] ?orderByPriority=true — CRITICAL primeiro",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets?orderByPriority=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "orderByPriority",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "R5: CRITICAL=4 > HIGH=3 > MEDIUM=2 > LOW=1. Bug fix: Pageable sort removido para CASE WHEN prevalecer."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R5] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R5] primeiro item é CRITICAL (se houver)', () => {",
+                      "    const c = pm.response.json().content;",
+                      "    if (c.length < 2) return;",
+                      "    const order = { CRITICAL:4, HIGH:3, MEDIUM:2, LOW:1 };",
+                      "    pm.expect(order[c[0].priority]).to.be.at.least(order[c[1].priority]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R4] Filtro ?priority=CRITICAL",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets?priority=CRITICAL",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "priority",
+                      "value": "CRITICAL"
+                    }
+                  ]
+                },
+                "description": "R4: filtro por prioridade."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R4] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R4] todos CRITICAL', () => pm.response.json().content.forEach(t => pm.expect(t.priority).to.equal('CRITICAL')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R4] Filtro ?agentId={{agentId}}",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets?agentId={{agentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "agentId",
+                      "value": "{{agentId}}"
+                    }
+                  ]
+                },
+                "description": "R4: filtro por atendente atribuído."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R4] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R5] Ordenação por data decrescente",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets?sort=createdAt,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "createdAt,desc"
+                    }
+                  ]
+                },
+                "description": "R5: ordenação temporal."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R5] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R5] primeiro >= segundo em createdAt', () => {",
+                      "    const c = pm.response.json().content; if (c.length < 2) return;",
+                      "    pm.expect(new Date(c[0].createdAt).getTime()).to.be.at.least(new Date(c[1].createdAt).getTime());",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.3 GET /tickets/{id} — Buscar por ID",
+          "item": [
+            {
+              "name": "✅ [P2] AGENT vê qualquer ticket — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "ticketId"
+                  ]
+                },
+                "description": "P2: sem restrição de ownership para AGENT."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[P2] id correto', () => pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('ticketId'))));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P1] CUSTOMER vê o próprio — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId"
+                  ]
+                },
+                "description": "P1: CUSTOMER pode ver ticket criado por ele mesmo."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO vê ticket alheio — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId"
+                  ]
+                },
+                "description": "P1: adminTicketId foi criado pelo adminToken. ForbiddenException."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.4 GET /my/tickets — Meus tickets",
+          "item": [
+            {
+              "name": "✅ [P1] CUSTOMER vê apenas os próprios — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/my/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "my",
+                    "tickets"
+                  ]
+                },
+                "description": "P1: filtra por customerId = JWT userId. Não vê tickets de outros."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[P1] ao menos 1 ticket', () => pm.expect(pm.response.json().content.length).to.be.at.least(1));",
+                      "pm.test('[P1] todos são do CUSTOMER', () => pm.response.json().content.forEach(t => pm.expect(String(t.customerId)).to.not.equal(String(pm.collectionVariables.get('adminId')))));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.5 POST /assign — Atribuir agente",
+          "item": [
+            {
+              "name": "✅ [R2+P2] AGENT se auto-atribui (body {}) — OPEN → IN_PROGRESS",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "R2: body vazio → agentId = requesterId. Status muda para IN_PROGRESS.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R2+P2] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R2] status IN_PROGRESS', () => pm.expect(pm.response.json().status).to.equal('IN_PROGRESS'));",
+                      "pm.test('[R2] agentId preenchido', () => pm.expect(pm.response.json().agentId).to.be.a('number'));",
+                      "pm.collectionVariables.set('agentId', pm.response.json().agentId);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R2+P3] ADMIN atribui agente — 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "P3: ADMIN pode atribuir para qualquer agente do tenant.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R2+P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R2+P3] IN_PROGRESS', () => pm.expect(pm.response.json().status).to.equal('IN_PROGRESS'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R2] AGENT atende CRITICAL livremente — sem bloqueio de approval",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "R-ESC: assign de CRITICAL é livre. A guarda de approval está em CLOSE, não em assign.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R2] CRITICAL assign livre — 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R2] IN_PROGRESS', () => pm.expect(pm.response.json().status).to.equal('IN_PROGRESS'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P3] MANAGER NÃO pode atribuir — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "MANAGER não é operacional — assign é de AGENT ou ADMIN.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] MANAGER bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO pode atribuir — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "P1: @PreAuthorize bloqueia CUSTOMER.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.6 POST+GET /messages — Mensagens",
+          "item": [
+            {
+              "name": "✅ [R3+P2] AGENT envia — tipo AGENT, 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/messages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "messages"
+                  ]
+                },
+                "description": "R3: histórico. P2: AGENT gera tipo AGENT.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Identificamos o problema e estamos trabalhando.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R3+P2] 201', () => pm.response.to.have.status(201));",
+                      "pm.test('[R3] tipo AGENT', () => pm.expect(pm.response.json().type).to.equal('AGENT'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R3+P1] CUSTOMER envia no próprio — tipo USER, 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/messages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "messages"
+                  ]
+                },
+                "description": "R3: P1: CUSTOMER gera tipo USER no próprio ticket.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Aguardando resolução.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R3+P1] 201', () => pm.response.to.have.status(201));",
+                      "pm.test('[R3] tipo USER', () => pm.expect(pm.response.json().type).to.equal('USER'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER envia em ticket alheio — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/messages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "messages"
+                  ]
+                },
+                "description": "P1: adminTicketId pertence ao adminToken.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R3] GET histórico — array com SYSTEM + AGENT + USER",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/messages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "messages"
+                  ]
+                },
+                "description": "R3: array cronológico. Deve conter ao menos mensagem SYSTEM (criação) + AGENT + USER."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R3] array não vazio', () => pm.expect(pm.response.json()).to.be.an('array').with.length.at.least(1));",
+                      "pm.test('[R3] contém tipo AGENT', () => pm.expect(pm.response.json().map(m => m.type)).to.include('AGENT'));",
+                      "pm.test('[R3] contém tipo USER', () => pm.expect(pm.response.json().map(m => m.type)).to.include('USER'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.7 POST /resolve — Resolver",
+          "item": [
+            {
+              "name": "✅ [R1+P2] AGENT resolve IN_PROGRESS → RESOLVED — resolvedAt preenchido",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "resolve"
+                  ]
+                },
+                "description": "R1: fluxo 1. P2: apenas AGENT resolve.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"Corrigido com sucesso.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1+P2] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R1] status RESOLVED', () => pm.expect(pm.response.json().status).to.equal('RESOLVED'));",
+                      "pm.test('[R1] resolvedAt preenchido', () => pm.expect(pm.response.json().resolvedAt).to.not.be.null);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R-ESC] AGENT resolve CRITICAL livremente — approval não bloqueia resolve",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "resolve"
+                  ]
+                },
+                "description": "R-ESC: a guarda de approval está em CLOSE. Resolve é livre.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"Problema crítico resolvido.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] CRITICAL resolve livre — 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R-ESC] RESOLVED', () => pm.expect(pm.response.json().status).to.equal('RESOLVED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P3] ADMIN NÃO resolve — 403 (apenas AGENT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "resolve"
+                  ]
+                },
+                "description": "P2: resolve é exclusivo do AGENT. @PreAuthorize bloqueia ADMIN.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] ADMIN bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P3] MANAGER NÃO resolve — 403 (apenas AGENT)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "resolve"
+                  ]
+                },
+                "description": "MANAGER não opera tickets. @PreAuthorize bloqueia.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] MANAGER bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R1] OPEN → RESOLVED inválido — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/resolve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "resolve"
+                  ]
+                },
+                "description": "R1: precisa passar por IN_PROGRESS.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"Pulando etapa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1] 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.8 POST /close — Fechar",
+          "item": [
+            {
+              "name": "✅ [R1+P3] ADMIN fecha HIGH RESOLVED → CLOSED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "close"
+                  ]
+                },
+                "description": "R1: RESOLVED→CLOSED. P3: ADMIN fecha. closedAt preenchido."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1+P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R1] status CLOSED', () => pm.expect(pm.response.json().status).to.equal('CLOSED'));",
+                      "pm.test('[R1] closedAt preenchido', () => pm.expect(pm.response.json().closedAt).to.not.be.null);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R-ESC] CRITICAL sem approval APPROVED → close bloqueado — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "close"
+                  ]
+                },
+                "description": "R-ESC: ticket CRITICAL RESOLVED mas sem ApprovalRequest APPROVED. Retorna 400."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] close bloqueado — 400', () => pm.response.to.have.status(400));",
+                      "pm.test('[R-ESC] mensagem menciona approval', () => {",
+                      "    const body = JSON.stringify(pm.response.json()).toLowerCase();",
+                      "    pm.expect(body).to.satisfy(b => b.includes('approval') || b.includes('manager') || b.includes('critical'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P2] AGENT NÃO fecha — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "close"
+                  ]
+                },
+                "description": "P2: fechar é exclusivo de ADMIN/MANAGER. @PreAuthorize bloqueia AGENT."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] AGENT bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R1] OPEN → CLOSED inválido — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "close"
+                  ]
+                },
+                "description": "R1: adminTicketId ainda está OPEN (AGENT não pôde resolver). Transição inválida."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1] 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.9 POST /reopen — Reabrir",
+          "item": [
+            {
+              "name": "✅ [R2] CUSTOMER reabre o próprio CLOSED — REOPENED, zera timestamps",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/reopen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "reopen"
+                  ]
+                },
+                "description": "Fluxo 2: CLOSED→REOPENED. resolvedAt e closedAt voltam a null.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Problema voltou.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R2] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R2] REOPENED', () => pm.expect(pm.response.json().status).to.equal('REOPENED'));",
+                      "pm.test('[R2] resolvedAt null', () => pm.expect(pm.response.json().resolvedAt).to.be.null);",
+                      "pm.test('[R2] closedAt null', () => pm.expect(pm.response.json().closedAt).to.be.null);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R1] RESOLVED → REOPENED inválido — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/reopen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "reopen"
+                  ]
+                },
+                "description": "R1: criticalTicketId está RESOLVED (não CLOSED). Só CLOSED pode reabrir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1] 400 — RESOLVED não pode reabrir', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER não reabre ticket alheio — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/reopen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "reopen"
+                  ]
+                },
+                "description": "P1: adminTicketId pertence a outro usuário.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R2] REOPENED → assign → IN_PROGRESS — segundo ciclo",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{highTicketId}}/assign",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "highTicketId",
+                    "assign"
+                  ]
+                },
+                "description": "Fluxo 2: após REOPENED o ticket volta ao fluxo normal via assign.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R2] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R2] REOPENED → IN_PROGRESS', () => pm.expect(pm.response.json().status).to.equal('IN_PROGRESS'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3.10 POST /cancel — Cancelar",
+          "item": [
+            {
+              "name": "✅ [R1] ADMIN cancela ticket OPEN — CANCELLED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "cancel"
+                  ]
+                },
+                "description": "R1: CANCELLED pode vir de qualquer status ativo."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R1] CANCELLED', () => pm.expect(pm.response.json().status).to.equal('CANCELLED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R1] CANCELLED → qualquer status é inválido — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{adminTicketId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "adminTicketId",
+                    "cancel"
+                  ]
+                },
+                "description": "R1: CANCELLED é terminal. Não aceita nenhuma transição de saída."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R1] 400 — CANCELLED é terminal', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📎 4. Anexos",
+      "item": [
+        {
+          "name": "4.1 Upload de anexo (PDF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('attachmentId', String(r.id));",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('mimeType application/pdf', () => pm.expect(r.mimeType).to.eql('application/pdf'));",
+                  "pm.test('ticketId correto', () => pm.expect(String(r.ticketId)).to.eql(pm.collectionVariables.get('ticketId')));"
+                ]
+              }
+            }
+          ],
+          "_postman_note": "Substitua src pelo caminho de um PDF real. Tamanho máximo: 10MB.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/attachments",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/arquivo.pdf",
+                  "description": "PDF, JPEG ou PNG — máx 10MB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.2 Upload de imagem JPEG",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('mimeType image/jpeg', () => pm.expect(pm.response.json().mimeType).to.include('jpeg'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/attachments",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/imagem.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.3 Upload de tipo inválido (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/attachments",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/arquivo.exe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.4 Listar anexos do ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Array de anexos', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/attachments"
+          }
+        },
+        {
+          "name": "4.5 Download de anexo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type é binário', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/attachments/{{attachmentId}}/download"
+          }
+        },
+        {
+          "name": "4.6 Download por usuário de outro tenant (espera 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "_postman_note": "Simula acesso negado. Use um token de outro tenant se disponível.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/attachments/99999/download"
+          }
+        },
+        {
+          "name": "4.7 Deletar anexo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/attachments/{{attachmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "✅ 5. Fila de Aprovação (Chamados Escalados)",
+      "item": [
+        {
+          "name": "5.1 POST /approvals — Criar aprovação",
+          "item": [
+            {
+              "name": "✅ [P3] MANAGER cria approval PENDING — 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P3: MANAGER cria ApprovalRequest PENDING. Salva approvalId.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{criticalTicketId}}\",\n  \"justification\": \"Ticket CRITICAL requer aprovação gerencial\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 201', () => pm.response.to.have.status(201));",
+                      "pm.test('[P3] status PENDING', () => pm.expect(pm.response.json().status).to.equal('PENDING'));",
+                      "const id = pm.response.json().id; if (id) pm.collectionVariables.set('approvalId', id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] ADMIN cria approval — 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P3: ADMIN também pode criar approvals.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{criticalTicketId}}\",\n  \"justification\": \"ADMIN criando para rejeição\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 201', () => pm.response.to.have.status(201));",
+                      "const id = pm.response.json().id; if (id) pm.collectionVariables.set('approvalIdForReject', id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P2] AGENT NÃO cria approval — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P2: @PreAuthorize bloqueia AGENT.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{criticalTicketId}}\",\n  \"justification\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] AGENT bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO cria approval — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P1: @PreAuthorize bloqueia CUSTOMER.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketId\": \"{{criticalTicketId}}\",\n  \"justification\": \"Tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] CUSTOMER bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.2 GET /approvals — Listar aprovações",
+          "item": [
+            {
+              "name": "✅ [P3] MANAGER lista — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P3: MANAGER visualiza fila de aprovação do tenant."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[P3] content[]', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] ADMIN lista — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P3: ADMIN também visualiza."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [P3] Filtro ?status=PENDING",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals?status=PENDING",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PENDING"
+                    }
+                  ]
+                },
+                "description": "Filtra apenas pendentes para o MANAGER priorizar."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P2] AGENT NÃO lista — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P2: fila de aprovação não é visível para AGENT."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO lista — 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ]
+                },
+                "description": "P1: CUSTOMER não acessa approvals."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.3 POST /approve — Aprovar (apenas MANAGER)",
+          "item": [
+            {
+              "name": "✅ [R-ESC+P3] MANAGER aprova com notes obrigatórias — APPROVED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalId",
+                    "approve"
+                  ]
+                },
+                "description": "R-ESC: aprovação requer notes. Após APPROVED, o ADMIN pode fechar o ticket CRITICAL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Prioridade confirmada — AGENT pode fechar o ticket\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC+P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R-ESC] status APPROVED', () => pm.expect(pm.response.json().status).to.equal('APPROVED'));",
+                      "pm.test('[R-ESC] approverNotes preenchido', () => pm.expect(pm.response.json().approverNotes).to.not.be.null);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [R-ESC] Já aprovado — reaprovar retorna 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalId",
+                    "approve"
+                  ]
+                },
+                "description": "R-ESC: ApprovalRequest não é mais PENDING — BusinessException.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Segunda tentativa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P3] ADMIN NÃO aprova — 403 (exclusivo MANAGER)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalIdForReject}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalIdForReject",
+                    "approve"
+                  ]
+                },
+                "description": "P3: aprovação é EXCLUSIVA do MANAGER. @PreAuthorize bloqueia ADMIN.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Tentativa ADMIN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] ADMIN bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P2] AGENT NÃO aprova — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{agentToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalIdForReject}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalIdForReject",
+                    "approve"
+                  ]
+                },
+                "description": "P2: @PreAuthorize bloqueia AGENT.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Tentativa AGENT\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P2] AGENT bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P1] CUSTOMER NÃO aprova — 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalIdForReject}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalIdForReject",
+                    "approve"
+                  ]
+                },
+                "description": "P1: @PreAuthorize bloqueia CUSTOMER.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Tentativa CUSTOMER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P1] CUSTOMER bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.4 POST /reject — Rejeitar (apenas MANAGER)",
+          "item": [
+            {
+              "name": "✅ [R-ESC+P3] MANAGER rejeita com justificativa — REJECTED",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalIdForReject}}/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalIdForReject",
+                    "reject"
+                  ]
+                },
+                "description": "R-ESC: rejeição requer justificativa. Ticket fica RESOLVED mas não pode fechar.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"justification\": \"Prioridade atribuída incorretamente — rebaixar para HIGH\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC+P3] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R-ESC] status REJECTED', () => pm.expect(pm.response.json().status).to.equal('REJECTED'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "❌ [P3] ADMIN NÃO rejeita — 403 (exclusivo MANAGER)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals",
+                    "approvalId",
+                    "reject"
+                  ]
+                },
+                "description": "P3: rejeição é EXCLUSIVA do MANAGER.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"justification\": \"Tentativa ADMIN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[P3] ADMIN bloqueado — 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5.5 Validação dupla — CRITICAL só fecha com approval APPROVED",
+          "item": [
+            {
+              "name": "❌ [R-ESC] CRITICAL RESOLVED sem approval → close bloqueado — 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "close"
+                  ]
+                },
+                "description": "R-ESC: criticalTicketId está RESOLVED mas approvalIdForReject foi REJECTED. Sem APPROVED → 400."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] close bloqueado sem approval — 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "✅ [R-ESC] Após MANAGER aprovar → ADMIN fecha CRITICAL — 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{criticalTicketId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "criticalTicketId",
+                    "close"
+                  ]
+                },
+                "description": "R-ESC: approvalId foi APPROVED em 5.3. Agora existsByTicketIdAndStatus(APPROVED)=true. CLOSED liberado."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] CRITICAL fecha com approval — 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R-ESC] status CLOSED', () => pm.expect(pm.response.json().status).to.equal('CLOSED'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "A validação dupla significa: AGENT resolve (operacional) + MANAGER aprova (gerencial) → ADMIN fecha."
+        },
+        {
+          "name": "5.6 Ticket CRITICAL — approval automático (async)",
+          "item": [
+            {
+              "name": "✅ [R-ESC] Aguarda 2s e verifica approval PENDING criado automaticamente",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/approvals?status=PENDING",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "approvals"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PENDING"
+                    }
+                  ]
+                },
+                "description": "R-ESC: TicketProcessingService.analyzePriority() roda @Async após criação do ticket CRITICAL (3.1). Execute ~2s após o request de criação CRITICAL."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('[R-ESC] 200', () => pm.response.to.have.status(200));",
+                      "pm.test('[R-ESC] ao menos 1 PENDING (auto-criado)', () => pm.expect(pm.response.json().totalElements).to.be.at.least(1));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📊 6. Dashboard e Relatórios",
+      "item": [
+        {
+          "name": "6.1 Resumo do dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Tem contadores', () => {",
+                  "  pm.expect(r.openTickets).to.be.a('number');",
+                  "  pm.expect(r.inProgressTickets).to.be.a('number');",
+                  "  pm.expect(r.resolvedTickets).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/dashboard/summary"
+          }
+        },
+        {
+          "name": "6.2 Relatório — tickets por status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/tickets-by-status"
+          }
+        },
+        {
+          "name": "6.3 Relatório — tickets por categoria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/tickets-by-category"
+          }
+        },
+        {
+          "name": "6.4 Relatório — conformidade de SLA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/sla-compliance"
+          }
+        },
+        {
+          "name": "6.5 Relatório com filtro por período",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/tickets-by-status?from=2024-01-01T00:00:00&to=2099-12-31T23:59:59",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "tickets-by-status"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2024-01-01T00:00:00"
+                },
+                {
+                  "key": "to",
+                  "value": "2099-12-31T23:59:59"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.6 Customer tenta acessar dashboard (espera 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/dashboard/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 7. Notificações",
+      "item": [
+        {
+          "name": "7.1 Listar notificações não lidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Array de notificações', () => pm.expect(r).to.be.an('array'));",
+                  "if (r.length > 0) {",
+                  "  pm.collectionVariables.set('notificationId', String(r[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "7.2 Marcar notificação como lida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "7.3 Marcar todas como lidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ 8. Processamento Assíncrono",
+      "item": [
+        {
+          "name": "8.1 Verificar processingStatus após criação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('processingStatus existe', () => pm.expect(r.processingStatus).to.be.a('string'));",
+                  "console.log('processingStatus atual: ' + r.processingStatus);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}"
+          }
+        },
+        {
+          "name": "8.2 Verificar aprovação gerada automaticamente para CRITICAL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Tem aprovação pendente para o ticket CRITICAL', () => {",
+                  "  const ticketId = pm.collectionVariables.get('criticalTicketId');",
+                  "  const approval = r.content.find(a => String(a.ticketId) === ticketId);",
+                  "  pm.expect(approval).to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "_postman_note": "Aguarde ~1s após criar o ticket CRITICAL para o processamento assíncrono completar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/approvals?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "approvals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔒 9. Segurança e Isolamento Multi-Tenant",
+      "item": [
+        {
+          "name": "9.1 Token expirado (espera 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwidGVuYW50SWQiOjEsInJvbGUiOiJBRE1JTiIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwMDAwOTAwfQ.invalido"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets"
+          }
+        },
+        {
+          "name": "9.2 Customer não acessa tickets de outro customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ou 404', () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/99999"
+          }
+        },
+        {
+          "name": "9.3 Agent não deleta usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/1"
+          }
+        },
+        {
+          "name": "9.4 Formato de erro padronizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "pm.test('Tem campo timestamp', () => pm.expect(r.timestamp).to.exist);",
+                  "pm.test('Tem campo status', () => pm.expect(r.status).to.eql(404));",
+                  "pm.test('Tem campo message', () => pm.expect(r.message).to.be.a('string'));",
+                  "pm.test('Tem campo path', () => pm.expect(r.path).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/tickets/99999"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Build
+target/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Env / secrets
+.env
+.env.*
+application-local.yml
+application-local.properties
+
+# Upload dir (local only)
+uploads/
